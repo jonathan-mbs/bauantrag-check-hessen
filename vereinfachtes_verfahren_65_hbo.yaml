@@ -1,0 +1,154 @@
+# Regelsatz: Vollständigkeits- und Konsistenzprüfung für Bauanträge
+# Land: Hessen | Verfahren: vereinfachtes Baugenehmigungsverfahren (§ 65 HBO)
+#
+# STATUS: ENTWURF. Die Regeln sind noch NICHT vollständig gegen den
+# Bauvorlagenerlass (BVErl) geprüft. Jede Regel mit `verified: false` muss
+# gegen die amtliche Quelle abgeglichen werden, bevor man sich darauf verlässt.
+# Keine Rechtsberatung. Verantwortlich bleibt die bauvorlageberechtigte Person.
+
+meta:
+  state: HE
+  procedure: vereinfachtes_baugenehmigungsverfahren
+  procedure_legal_basis: "§ 65 HBO"
+  source: "Bauvorlagenerlass (BVErl) Hessen, Anlage 2 (Tabelle der vorzulegenden Bauvorlagen)"
+  source_version: "BVErl vom 4. August 2026 (StAnz. 2026 S. 780)"
+  status: draft
+  last_reviewed: 2026-12-26
+
+# Schweregrade:
+#   blocker  – Antrag wird voraussichtlich als unvollständig zurückgewiesen
+#   warning  – wahrscheinlich Nachforderung, bitte prüfen
+#   info     – Hinweis
+
+rules:
+
+  # --- Pflichtunterlagen -----------------------------------------------------
+
+  - id: HE-65-DOC-001
+    type: document_required
+    document: bauantrag
+    title: "Bauantrag (amtlicher Vordruck BAB 01)"
+    severity: blocker
+    legal_basis: "BVErl, Anlage 1 (Vordrucke)"
+    verified: false
+    hint: "Nur aktuelle, unveränderte Vordrucke verwenden. Alte Vordrucke sind nur übergangsweise bis 31.12.2026 zulässig."
+
+  - id: HE-65-DOC-002
+    type: document_required
+    document: bauvorlageberechtigung
+    title: "Nachweis der Bauvorlageberechtigung der Entwurfsverfasserin / des Entwurfsverfassers"
+    severity: blocker
+    legal_basis: "HBO / BVErl – Fundstelle prüfen"
+    verified: false
+    hint: "Einzelne Bauaufsichten (z. B. Wiesbaden) weisen Anträge ohne diesen Nachweis grundsätzlich als unvollständig zurück. Manche Behörden prüfen ihn digital und verzichten auf die Vorlage."
+
+  - id: HE-65-DOC-003
+    type: document_required
+    document: vollmacht
+    title: "Vollmacht(en) mit vollständiger Unterschriftenkette"
+    severity: blocker
+    when: { field: vorhaben.antrag_durch_vertreter, op: is_true }
+    legal_basis: "BVErl – Fundstelle prüfen"
+    verified: false
+    hint: "Erforderlich, wenn der Antrag nicht von der Bauherrschaft selbst gestellt wird."
+
+  - id: HE-65-DOC-004
+    type: document_required
+    document: liegenschaftskarte
+    title: "Aktueller Auszug aus der Liegenschaftskarte"
+    severity: blocker
+    legal_basis: "BVErl, Anlage 2 – Fundstelle prüfen"
+    verified: false
+    hint: "Muss aktuell sein. Die zulässige Höchstdauer seit Ausstellung legt die jeweilige Bauaufsicht fest."
+
+  - id: HE-65-DOC-005
+    type: document_required
+    document: lageplan
+    title: "Lageplan"
+    severity: blocker
+    legal_basis: "BVErl, Anlage 2 – Fundstelle prüfen"
+    verified: false
+
+  - id: HE-65-DOC-006
+    type: document_required
+    document: bauzeichnungen
+    title: "Bauzeichnungen (Grundrisse, Schnitte, Ansichten)"
+    severity: blocker
+    legal_basis: "BVErl, Anlage 2 – Fundstelle prüfen"
+    verified: false
+
+  - id: HE-65-DOC-007
+    type: document_required
+    document: baubeschreibung
+    title: "Baubeschreibung"
+    severity: blocker
+    legal_basis: "BVErl, Anlage 2 – Fundstelle prüfen"
+    verified: false
+
+  - id: HE-65-DOC-008
+    type: document_required
+    document: berechnung_mass_baulicher_nutzung
+    title: "Berechnung des Maßes der baulichen Nutzung (GRZ/GFZ)"
+    severity: warning
+    when: { field: vorhaben.im_bebauungsplan, op: is_true }
+    legal_basis: "BVErl, Anlage 2 – Fundstelle prüfen"
+    verified: false
+
+  - id: HE-65-DOC-009
+    type: document_required
+    document: stellplatznachweis
+    title: "Stellplatznachweis nach örtlicher Stellplatzsatzung"
+    severity: warning
+    when: { field: vorhaben.neue_wohneinheiten, op: ">", value: 0 }
+    legal_basis: "Stellplatzsatzung der Gemeinde"
+    verified: false
+    hint: "Anforderungen unterscheiden sich je Gemeinde."
+
+  - id: HE-65-DOC-010
+    type: document_required
+    document: abweichungsantrag
+    title: "Antrag auf Abweichung, Ausnahme oder Befreiung"
+    severity: blocker
+    when: { field: vorhaben.abweichung_erforderlich, op: is_true }
+    legal_basis: "HBO / BauGB § 31 – Fundstelle prüfen"
+    verified: false
+    hint: "Fehlt ein erforderlicher Abweichungs- oder Befreiungsantrag, gilt der Bauantrag als unvollständig."
+
+  # --- Konsistenz zwischen Unterlagen ---------------------------------------
+
+  - id: HE-65-CON-001
+    type: fields_equal
+    title: "Anzahl der Vollgeschosse stimmt in Bauantrag und Baubeschreibung überein"
+    severity: warning
+    fields: [bauantrag.vollgeschosse, baubeschreibung.vollgeschosse]
+    verified: true
+
+  - id: HE-65-CON-002
+    type: fields_equal
+    title: "Anzahl der Wohneinheiten stimmt in Bauantrag und Baubeschreibung überein"
+    severity: warning
+    fields: [bauantrag.wohneinheiten, baubeschreibung.wohneinheiten]
+    verified: true
+
+  - id: HE-65-CON-003
+    type: fields_equal
+    title: "Flurstücksangabe stimmt in Bauantrag und Liegenschaftskarte überein"
+    severity: warning
+    fields: [bauantrag.flurstueck, liegenschaftskarte.flurstueck]
+    verified: true
+
+  - id: HE-65-CON-004
+    type: field_gte
+    title: "Nachgewiesene Stellplätze decken die erforderlichen Stellplätze"
+    severity: warning
+    field: stellplatznachweis.stellplaetze_nachgewiesen
+    min_field: stellplatznachweis.stellplaetze_erforderlich
+    verified: true
+
+  - id: HE-65-DAT-001
+    type: field_present
+    title: "Ausstellungsdatum der Liegenschaftskarte ist angegeben"
+    severity: info
+    field: liegenschaftskarte.datum
+    verified: true
+    hint: "Ohne Datum lässt sich nicht prüfen, ob der Auszug aktuell genug ist."

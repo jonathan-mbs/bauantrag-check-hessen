@@ -1,0 +1,43 @@
+# Beispiel-Antrag (fiktiv): Neubau eines Einfamilienhauses
+# Enthält absichtlich Fehler, damit der Prüfbericht etwas zeigt:
+#   - Nachweis der Bauvorlageberechtigung fehlt
+#   - Vollmacht fehlt, obwohl ein Vertreter den Antrag stellt
+#   - Stellplatznachweis fehlt
+#   - Vollgeschosse in Bauantrag und Baubeschreibung widersprechen sich
+
+vorhaben:
+  bezeichnung: "Neubau Einfamilienhaus mit Carport (fiktives Beispiel)"
+  gemeinde: "Musterstadt"
+  im_bebauungsplan: true
+  neue_wohneinheiten: 1
+  antrag_durch_vertreter: true
+  abweichung_erforderlich: false
+
+dokumente:
+  - typ: bauantrag
+    datei: 01_Bauantrag.pdf
+    daten:
+      vollgeschosse: 2
+      wohneinheiten: 1
+      flurstueck: "Gemarkung Musterstadt, Flur 3, Flurstück 112"
+
+  - typ: liegenschaftskarte
+    datei: 02_Liegenschaftskarte.pdf
+    daten:
+      flurstueck: "Gemarkung Musterstadt, Flur 3, Flurstück 112"
+      datum: 2026-10-14
+
+  - typ: lageplan
+    datei: 03_Lageplan.pdf
+
+  - typ: bauzeichnungen
+    datei: 04_Grundrisse_Schnitte_Ansichten.pdf
+
+  - typ: baubeschreibung
+    datei: 05_Baubeschreibung.pdf
+    daten:
+      vollgeschosse: 1
+      wohneinheiten: 1
+
+  - typ: berechnung_mass_baulicher_nutzung
+    datei: 06_GRZ_GFZ.pdf
